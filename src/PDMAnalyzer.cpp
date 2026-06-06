@@ -1,14 +1,13 @@
 #include "PDMAnalyzer.h"
 #include "PDMAnalyzerSettings.h"
 #include <AnalyzerChannelData.h>
-#include <stdlib.h>
 
 PDMAnalyzer::PDMAnalyzer()
 :	Analyzer2(),
-	mSettings( new PDMAnalyzerSettings() ),
+	mSettings(),
 	mSimulationInitilized( false )
 {
-	SetAnalyzerSettings( mSettings.get() );
+	SetAnalyzerSettings( &mSettings );
 }
 
 PDMAnalyzer::~PDMAnalyzer()
@@ -18,16 +17,17 @@ PDMAnalyzer::~PDMAnalyzer()
 
 void PDMAnalyzer::SetupResults()
 {
-	mResults.reset( new PDMAnalyzerResults( this, mSettings.get() ) );
+	// SetupResults is called each time the analyzer is run. Because the same instance can be used for multiple runs, we need to clear the results each time.
+	mResults.reset(new PDMAnalyzerResults( this, &mSettings ));
 	SetAnalyzerResults( mResults.get() );
-	mResults->AddChannelBubblesWillAppearOn( mSettings->mDataChannel );
+	mResults->AddChannelBubblesWillAppearOn( mSettings.mDataChannel );
 }
 
 void PDMAnalyzer::WorkerThread()
 {
 	// TODO(tannewt): Why is this a member and not a local?
-	mClock = GetAnalyzerChannelData( mSettings->mClockChannel );
-	mData = GetAnalyzerChannelData( mSettings->mDataChannel );
+	mClock = GetAnalyzerChannelData( mSettings.mClockChannel );
+	mData = GetAnalyzerChannelData( mSettings.mDataChannel );
 
 	// Try to find the real start of the clock by finding a rising edge where
 	// the low before it is relatively close to the same length as the following
@@ -45,14 +45,13 @@ void PDMAnalyzer::WorkerThread()
 	U64 low_duration = 0;
 	U64 high_duration = 0;
 	mClock->AdvanceToNextEdge();
-	while (low_duration == 0 || abs(low_duration - high_duration) > (low_duration + high_duration) / 2) {
+	while (low_duration == 0 || (low_duration > high_duration ? low_duration - high_duration : high_duration - low_duration) > (low_duration + high_duration) / 2) {
 		mClock->AdvanceToNextEdge(); // Falling edge
 		low_start = mClock->GetSampleNumber();
 		mClock->AdvanceToNextEdge(); // Rising edge
 		low_duration = mClock->GetSampleNumber() - low_start;
 		high_duration = mClock->GetSampleOfNextEdge() - mClock->GetSampleNumber();
 	}
-
 
 	for( ; ; )
 	{
@@ -61,9 +60,9 @@ void PDMAnalyzer::WorkerThread()
 		U64 starting_sample = mClock->GetSampleNumber();
 
 		//let's put a dot exactly where we sample this bit:
-		mResults->AddMarker( mClock->GetSampleNumber(), AnalyzerResults::Dot, mSettings->mDataChannel );
+		mResults->AddMarker( mClock->GetSampleNumber(), AnalyzerResults::Dot, mSettings.mDataChannel );
 
-		for( U32 i=0; i< mSettings->mBitsPerSample; i++ )
+		for( U32 i=0; i< mSettings.mBitsPerSample; i++ )
 		{
 			mData->AdvanceToAbsPosition(mClock->GetSampleNumber());
 
@@ -101,7 +100,7 @@ U32 PDMAnalyzer::GenerateSimulationData( U64 minimum_sample_index, U32 device_sa
 {
 	if( mSimulationInitilized == false )
 	{
-		mSimulationDataGenerator.Initialize( GetSimulationSampleRate(), mSettings.get() );
+		mSimulationDataGenerator.Initialize( GetSimulationSampleRate(), &mSettings );
 		mSimulationInitilized = true;
 	}
 

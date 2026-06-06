@@ -1,6 +1,2 @@
-Debug/
-Release/
-*.VC.db
-*.VC.opendb
-*.suo
-*.sln.ecd
+/build
+.DS_Store

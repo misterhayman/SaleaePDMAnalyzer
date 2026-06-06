@@ -2,10 +2,11 @@
 #define PDM_ANALYZER_H
 
 #include <Analyzer.h>
+#include "PDMAnalyzerSettings.h"
 #include "PDMAnalyzerResults.h"
 #include "PDMSimulationDataGenerator.h"
+#include <memory>
 
-class PDMAnalyzerSettings;
 class ANALYZER_EXPORT PDMAnalyzer : public Analyzer2
 {
 public:
@@ -22,8 +23,8 @@ public:
 	virtual bool NeedsRerun();
 
 protected: //vars
-	std::auto_ptr< PDMAnalyzerSettings > mSettings;
-	std::auto_ptr< PDMAnalyzerResults > mResults;
+	PDMAnalyzerSettings mSettings;
+	std::unique_ptr<PDMAnalyzerResults> mResults;
 	AnalyzerChannelData* mClock;
 	AnalyzerChannelData* mData;
 
