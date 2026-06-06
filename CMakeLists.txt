@@ -1,12 +1,15 @@
-cmake_minimum_required (VERSION 3.13)
+cmake_minimum_required(VERSION 3.13)
 
 project(PDMAnalyzer)
 
-add_definitions( -DLOGIC2 )
+add_definitions(-DLOGIC2)
 
-set(CMAKE_OSX_DEPLOYMENT_TARGET "10.14" CACHE STRING "Minimum supported MacOS version" FORCE)
+set(CMAKE_OSX_DEPLOYMENT_TARGET
+    "10.14"
+    CACHE STRING "Minimum supported MacOS version" FORCE)
 
-# enable generation of compile_commands.json, helpful for IDEs to locate include files.
+# enable generation of compile_commands.json, helpful for IDEs to locate include
+# files.
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 # custom CMake Modules are located in the cmake directory.
@@ -14,15 +17,14 @@ set(CMAKE_MODULE_PATH ${PROJECT_SOURCE_DIR}/cmake)
 
 include(ExternalAnalyzerSDK)
 
-set(SOURCES 
-src/PDMAnalyzer.cpp
-src/PDMAnalyzer.h
-src/PDMAnalyzerResults.cpp
-src/PDMAnalyzerResults.h
-src/PDMAnalyzerSettings.cpp
-src/PDMAnalyzerSettings.h
-src/PDMSimulationDataGenerator.cpp
-src/PDMSimulationDataGenerator.h
-)
+set(SOURCES
+    src/PDMAnalyzer.cpp
+    src/PDMAnalyzer.h
+    src/PDMAnalyzerResults.cpp
+    src/PDMAnalyzerResults.h
+    src/PDMAnalyzerSettings.cpp
+    src/PDMAnalyzerSettings.h
+    src/PDMSimulationDataGenerator.cpp
+    src/PDMSimulationDataGenerator.h)
 
 add_analyzer_plugin(${PROJECT_NAME} SOURCES ${SOURCES})
